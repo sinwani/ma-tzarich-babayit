@@ -276,3 +276,4 @@ select.field { width: auto; min-width: 90px; }
 .login-err { min-height: 22px; margin: 10px 0 0; color: var(--clay); font-size: 14px; }
 .login-btn { width: 100%; margin-top: 6px; }
 .foot { margin-top: 48px; text-align: center; }
+.login-card .display { margin-bottom: 30px; }
