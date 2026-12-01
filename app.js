@@ -353,26 +353,90 @@
     render();
   }
 
-  /* ---------- גרירה לשינוי סדר ---------- */
+  /* ---------- גרירה: לשנות סדר, או להעביר לרשימה אחרת ---------- */
 
   let drag = null;
+  const EDGE = 90; // כמה קרוב לקצה המסך כדי שיתחיל לגלול לבד
 
   function dragStart(e, grip) {
     const row = grip.closest('.row');
-    const rows = Array.from(row.parentElement.querySelectorAll('.row'));
-    drag = { row, rows, rects: rows.map((r) => r.getBoundingClientRect()), startY: e.clientY, from: rows.indexOf(row), to: rows.indexOf(row) };
+    const ul = row.parentElement;
+    const rows = Array.from(ul.querySelectorAll('.row'));
+    const sy = window.scrollY;
+    drag = {
+      row, ul, rows,
+      // המיקומים נשמרים ביחס לעמוד, כדי שגלילה בזמן הגרירה לא תבלבל
+      tops: rows.map((r) => { const b = r.getBoundingClientRect(); return { top: b.top + sy, h: b.height }; }),
+      startPageY: e.clientY + sy,
+      x: e.clientX, y: e.clientY,
+      from: rows.indexOf(row), to: rows.indexOf(row),
+      target: null, targetIndex: 0, mark: null, raf: 0
+    };
     busy.add('drag');
     try { grip.setPointerCapture(e.pointerId); } catch (err) { /* לא נתמך */ }
     row.classList.add('dragging');
+    row.style.pointerEvents = 'none';
+    drag.raf = requestAnimationFrame(autoScroll);
+  }
+
+  // כשהאצבע ליד הקצה העליון או התחתון, המסך גולל לבד
+  function autoScroll() {
+    if (!drag) return;
+    const vh = window.innerHeight;
+    let v = 0;
+    if (drag.y < EDGE) v = -Math.ceil((EDGE - drag.y) / 6);
+    else if (drag.y > vh - EDGE) v = Math.ceil((drag.y - (vh - EDGE)) / 6);
+    if (v) { window.scrollBy(0, v); dragUpdate(); }
+    drag.raf = requestAnimationFrame(autoScroll);
   }
 
   function dragMove(e) {
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    dragUpdate();
+  }
+
+  function clearMark(d) {
+    if (d.mark) { d.mark.classList.remove('drop-before', 'drop-after'); d.mark = null; }
+  }
+
+  function dragUpdate() {
     const d = drag;
-    const dy = e.clientY - d.startY;
+    const dy = d.y + window.scrollY - d.startPageY;
     d.row.style.transform = 'translateY(' + dy + 'px)';
-    const r0 = d.rects[d.from];
-    const center = r0.top + r0.height / 2 + dy;
-    const mid = (i) => d.rects[i].top + d.rects[i].height / 2;
+
+    // מעל איזו רשימה האצבע עכשיו?
+    const under = document.elementFromPoint(d.x, d.y);
+    const card = under && under.closest('.card');
+    const ul = card && card.querySelector('.rows');
+    document.querySelectorAll('.card.drop-target').forEach((c) => { if (c !== card) c.classList.remove('drop-target'); });
+    clearMark(d);
+
+    if (ul && ul !== d.ul) {
+      // רשימה אחרת: המקורית חוזרת למקומה, ובחדשה מסמנים איפה המטלה תנחת
+      d.rows.forEach((r) => { if (r !== d.row) r.style.transform = ''; });
+      d.target = ul;
+      d.to = d.from;
+      card.classList.add('drop-target');
+      const rows = Array.from(ul.querySelectorAll('.row'));
+      let idx = rows.length;
+      for (let i = 0; i < rows.length; i++) {
+        const b = rows[i].getBoundingClientRect();
+        if (d.y < b.top + b.height / 2) { idx = i; break; }
+      }
+      d.targetIndex = idx;
+      if (rows.length) {
+        d.mark = idx < rows.length ? rows[idx] : rows[rows.length - 1];
+        d.mark.classList.add(idx < rows.length ? 'drop-before' : 'drop-after');
+      }
+      return;
+    }
+
+    // אותה רשימה: השורות האחרות זזות כדי לפנות מקום
+    d.target = null;
+    const r0 = d.tops[d.from];
+    const center = r0.top + r0.h / 2 + dy;
+    const mid = (i) => d.tops[i].top + d.tops[i].h / 2;
     let to = d.from;
     for (let i = d.from + 1; i < d.rows.length; i++) if (center > mid(i)) to = i;
     for (let i = d.from - 1; i >= 0; i--) if (center < mid(i)) to = i;
@@ -380,8 +444,8 @@
     d.rows.forEach((r, i) => {
       if (r === d.row) return;
       let shift = 0;
-      if (i > d.from && i <= to) shift = -r0.height;
-      else if (i < d.from && i >= to) shift = r0.height;
+      if (i > d.from && i <= to) shift = -r0.h;
+      else if (i < d.from && i >= to) shift = r0.h;
       r.style.transform = shift ? 'translateY(' + shift + 'px)' : '';
     });
   }
@@ -389,6 +453,32 @@
   function dragEnd() {
     const d = drag;
     drag = null;
+    cancelAnimationFrame(d.raf);
+    clearMark(d);
+    document.querySelectorAll('.card.drop-target').forEach((c) => c.classList.remove('drop-target'));
+    d.row.style.pointerEvents = '';
+
+    // הועברה לרשימה אחרת
+    if (d.target) {
+      const it = findItem(d.row.dataset.id);
+      const list = d.target.id.replace('list-', '');
+      if (it && LISTS[list]) {
+        const ids = Array.from(d.target.querySelectorAll('.row')).map((r) => r.dataset.id);
+        ids.splice(d.targetIndex, 0, it.id);
+        it.list = list;
+        const ops = [];
+        ids.forEach((id, i) => {
+          const x = findItem(id);
+          if (x && (x.sort !== i || x === it)) { x.sort = i; ops.push(opItem(x)); }
+        });
+        flash(it.id);
+        commit(ops);
+      }
+      render();
+      settle('drag');
+      return;
+    }
+
     if (d.to === d.from) {
       d.row.classList.remove('dragging');
       d.rows.forEach((r) => { r.style.transform = ''; });
