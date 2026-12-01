@@ -97,7 +97,24 @@
     <button type="button" class="more" id="more" hidden></button>
   </section>
 
+  <footer class="foot" id="foot" hidden>
+    <button type="button" class="link-btn" id="logout">יציאה מהחשבון</button>
+  </footer>
+
 </main>
+
+<section class="login" id="login" hidden aria-labelledby="login-title">
+  <form class="login-card" id="login-form">
+    <div class="label">רשימות הבית</div>
+    <h1 class="display" id="login-title">מה צריך בבית</h1>
+    <label class="field-label" for="l-email">מייל</label>
+    <input id="l-email" class="field" type="email" autocomplete="username" dir="ltr" required>
+    <label class="field-label" for="l-pass">סיסמה</label>
+    <input id="l-pass" class="field" type="password" autocomplete="current-password" dir="ltr" required>
+    <p class="login-err" id="login-err" aria-live="polite"></p>
+    <button type="submit" class="add-btn login-btn">כניסה</button>
+  </form>
+</section>
 
 <dialog id="sheet" aria-labelledby="sheet-title">
   <form method="dialog" id="sheet-form">
@@ -148,6 +165,7 @@
   </form>
 </dialog>
 
+<script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

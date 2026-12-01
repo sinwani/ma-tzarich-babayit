@@ -1,11 +1,9 @@
 // ההגדרות של האפליקציה. זה הקובץ היחיד שצריך לשנות.
 window.APP_CONFIG = {
-  // הכתובת של ה-Apps Script אחרי הפריסה (Deploy). כל עוד ריק,
-  // האפליקציה עובדת במצב ניסיון ושומרת רק בטלפון שפתח אותה.
-  scriptUrl: '',
-
-  // אותה מילת סוד שהגדרתם ב-Apps Script (Script Properties > KEY).
-  key: '',
+  // מ-Supabase: Project Settings ← API.
+  // כל עוד אחד מהם ריק, האפליקציה עובדת במצב ניסיון ושומרת רק במכשיר שפתח אותה.
+  supabaseUrl: '',   // Project URL, למשל https://abcd1234.supabase.co
+  supabaseKey: '',   // המפתח הציבורי: anon / publishable. לא את ה-service_role!
 
   // השורה הקטנה מתחת לכותרת. ריק = לא מוצג.
   subtitle: 'של [שם] ו[שם]',
