@@ -1,4 +1,4 @@
-/* מה צריך בבית — סגנון כפרי וינטג' */
+/* מה צריך בבית שלנו — הצבעים של הבית: קיר טורקיז, עץ אורן, אבן ירושלמית, ברזל שחור */
 
 @font-face {
   font-family: 'EyalMeir';
@@ -9,25 +9,25 @@
 }
 
 :root {
-  --linen: #f2eadb;
-  --paper: #faf5ea;
-  --sand: #e9dfcb;
-  --ink: #3b3128;
-  --muted: #6e6153;
+  --turq: #2a7f80;
+  --turq-dark: #1f6466;
+  --pine: #d29a55;
+  --pine-dark: #8a5a2b;
+  --rust: #b8794a;
+  --stone: #ebe2d2;
+  --paper: #f8f3ea;
+  --ink: #1e1c1a;
+  --muted: #5f5a52;
   --line: #c9b99d;
-  --frame: #b8a88e;
-  --clay: #9a5236;
-  --clay-dark: #743c26;
-  --sage: #5d684b;
   --display: 'EyalMeir', 'Frank Ruhl Libre', serif;
   --text: 'Frank Ruhl Libre', serif;
 }
 
 * { box-sizing: border-box; }
-html { background: var(--linen); -webkit-text-size-adjust: 100%; }
+html { background: var(--stone); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--linen);
+  background: var(--stone);
   color: var(--ink);
   font-family: var(--text);
   font-size: 17px;
@@ -36,66 +36,68 @@ body {
 }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--turq); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
 
-.wrap {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: calc(20px + env(safe-area-inset-top)) 16px calc(72px + env(safe-area-inset-bottom));
+/* "לפני שבת" מופיעה רק משישי בבוקר עד מוצאי שבת */
+body:not(.is-shabbat) .shabbat-only { display: none !important; }
+
+/* ---------- הקיר: משולשי טורקיז כמו בסלון ---------- */
+.wall { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.tri { position: absolute; inset: 0; background: var(--turq); }
+.tri-1 { opacity: .30; clip-path: polygon(0 30%, 62% 100%, 0 100%); }
+.tri-2 { opacity: .22; clip-path: polygon(100% 44%, 100% 100%, 66% 100%); }
+.tri-3 { opacity: .14; clip-path: polygon(40% 36%, 100% 26%, 100% 37%, 62% 100%, 55% 100%); }
+
+/* ---------- ראש העמוד ---------- */
+.hero { position: relative; z-index: 1; height: 400px; max-width: 560px; margin: 0 auto; }
+.hero-photo {
+  position: absolute; inset: 0;
+  background: var(--turq) center 30% / cover no-repeat;
+  animation: fade 1.1s ease both;
+}
+.title {
+  position: absolute; top: calc(36px + env(safe-area-inset-top)); right: 0;
+  margin: 0; padding: 10px 22px 16px 26px;
+  background: var(--turq); color: #ffffff;
+  font-family: var(--display); font-weight: 400; font-size: 38px; line-height: 1.35;
+  animation: slide-in .9s cubic-bezier(.2,.8,.2,1) .2s both;
 }
 
-.label { font-size: 12px; letter-spacing: .3em; color: var(--clay); }
-.label-sage { color: var(--sage); text-align: center; }
-
-/* ---------- כותרת ---------- */
-.masthead {
-  border: 3px double var(--ink);
-  background: var(--paper);
-  padding: 22px 16px 18px;
-  text-align: center;
+/* ---------- המדף: כל התוכן יושב עליו ---------- */
+.shelf {
+  position: relative; z-index: 1;
+  max-width: 560px; margin: 0 auto;
+  border-top: 14px solid var(--pine);
+  box-shadow: 0 -1px 0 var(--pine-dark);
+  padding: 8px 16px calc(64px + env(safe-area-inset-bottom));
 }
-.display {
-  margin: 6px 0 22px;
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 46px;
-  line-height: 1.35;
-}
-.byline { display: flex; align-items: center; gap: 10px; justify-content: center; color: var(--muted); font-size: 14px; }
-.byline .rule { flex: 1; height: 1px; background: var(--frame); animation: rule 1s cubic-bezier(.2,.7,.2,1) .35s both; }
-.rule-a { transform-origin: left; }
-.rule-b { transform-origin: right; }
-.sync { margin: 8px 0 0; min-height: 18px; text-align: center; font-size: 13px; color: var(--muted); }
-.sync.err { color: var(--clay); }
-
-/* ---------- צילום ---------- */
-.photo { margin: 12px 0 0; border: 1px solid var(--frame); padding: 8px; background: var(--paper); animation-delay: .12s; }
-.photo img { display: block; width: 100%; height: 220px; object-fit: cover; border: 1px solid var(--ink); }
+.sync { margin: 0 0 6px; min-height: 18px; text-align: center; font-size: 13px; color: var(--muted); }
+.sync.err { color: var(--rust); }
 
 /* ---------- הוספה ---------- */
-.adder { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; animation-delay: .2s; }
+.adder { display: flex; flex-direction: column; gap: 10px; }
 .adder-row { display: flex; gap: 8px; }
 .adder input {
   flex: 1; min-width: 0; height: 50px;
-  border: 1px solid var(--ink); background: var(--paper);
+  border: 1px solid #8a7a62; background: var(--paper);
   padding: 0 14px; font-size: 18px; border-radius: 0; outline: none;
   -webkit-appearance: none; appearance: none;
 }
-.adder input:focus { border-color: var(--clay); }
+.adder input:focus { border-color: var(--turq); }
 .add-btn {
   height: 50px; padding: 0 18px;
-  border: 1px solid var(--clay); background: var(--clay); color: var(--paper);
+  border: 0; background: var(--turq); color: #ffffff;
   font-size: 16px; border-radius: 0;
   transition: background .2s, transform .15s;
 }
-.add-btn:hover { background: var(--clay-dark); }
+.add-btn:hover { background: var(--turq-dark); }
 .add-btn:active { transform: scale(.96); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip {
-  height: 40px; padding: 0 14px;
-  border: 1px solid var(--frame); background: transparent; border-radius: 0;
+  height: 40px; padding: 0 12px;
+  border: 1px solid #8a7a62; background: transparent; border-radius: 0;
   font-size: 15px;
   transition: background .25s, color .25s, border-color .25s;
 }
@@ -103,37 +105,33 @@ button { cursor: pointer; }
 
 /* ---------- כרטיסי רשימה ---------- */
 .card {
-  margin-top: 32px;
+  margin-top: 18px;
   background: var(--paper);
-  border: 1px solid var(--ink);
-  outline: 1px solid var(--ink);
-  outline-offset: -6px;
-  padding: 26px 22px 18px;
+  border-right: 4px solid var(--turq);
+  padding: 16px 18px 8px;
 }
-.card-head { text-align: center; }
-.card-head h2 { margin: 4px 0 0; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.5; }
-.orn { color: var(--clay); font-size: 16px; margin-top: 0; }
-.orn span { display: inline-block; animation: sway 5s ease-in-out 1.2s infinite; }
+.card-projects { border-right-color: var(--rust); }
+.card-dreams { border-right-color: var(--pine); }
+.card h2 { margin: 0 0 4px; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.5; }
 
-.rows { list-style: none; margin: 14px 0 0; padding: 0; }
+.rows { list-style: none; margin: 0; padding: 0; }
 .row {
   position: relative;
   display: flex; align-items: center; gap: 2px;
   min-height: 54px;
   background: var(--paper);
-  border-bottom: 1px dashed var(--line);
+  border-top: 1px dashed var(--line);
   transition: transform .2s ease;
 }
-.row:last-child { border-bottom-color: transparent; }
 .row.fresh { animation: arrive .5s cubic-bezier(.2,.7,.2,1) both; }
 .row.leaving { animation: collapse .45s ease .65s forwards; overflow: hidden; }
-.row.dragging { z-index: 3; transition: none; box-shadow: 0 8px 22px rgba(59,49,40,.18); border-bottom-color: transparent; }
+.row.dragging { z-index: 3; transition: none; box-shadow: 0 8px 22px rgba(30,28,26,.18); border-top-color: transparent; }
 
 .chk { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .box { width: 18px; height: 18px; border: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: center; transition: background .25s, border-color .25s, transform .15s; }
 .chk:active .box { transform: scale(.85); }
 .box svg path { stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .3s ease .1s; }
-.leaving .box { background: var(--clay); border-color: var(--clay); animation: pop .35s ease; }
+.leaving .box { background: var(--turq); border-color: var(--turq); animation: pop .35s ease; }
 .leaving .box svg path { stroke-dashoffset: 0; }
 
 .item {
@@ -143,45 +141,48 @@ button { cursor: pointer; }
   border: 0; background: transparent; text-align: right;
 }
 .txt { position: relative; overflow-wrap: anywhere; }
-.strike { position: absolute; right: 0; top: 55%; height: 1.5px; width: 0; background: var(--clay); transition: width .45s cubic-bezier(.6,0,.3,1) .15s; }
+.strike { position: absolute; right: 0; top: 55%; height: 1.5px; width: 0; background: var(--turq); transition: width .45s cubic-bezier(.6,0,.3,1) .15s; }
 .leaving .strike { width: 100%; }
 .leaving .txt { color: var(--muted); transition: color .3s .4s; }
 .lead { flex: 1; min-width: 12px; border-bottom: 1px dotted #9b8c76; transform: translateY(5px); }
 .note { font-size: 14px; color: var(--muted); white-space: nowrap; }
-.pin { font-size: 13px; color: var(--clay); padding: 0 4px; }
+.pin { font-size: 13px; color: var(--pine-dark); padding: 0 4px; }
 .grip {
   width: 40px; height: 44px; flex-shrink: 0;
   border: 0; background: transparent; padding: 0;
   color: #a89a84; display: flex; align-items: center; justify-content: center;
   touch-action: none; cursor: grab;
 }
-.empty { padding: 14px 0 6px; text-align: center; color: var(--muted); font-size: 15px; }
+.empty { padding: 14px 0 10px; text-align: center; color: var(--muted); font-size: 15px; border-top: 1px dashed var(--line); }
 
 /* ---------- לפני שבת ---------- */
-.shabbat { margin-top: 18px; background: var(--sand); border: 1px solid var(--frame); padding: 20px 22px 14px; }
+.shabbat { margin-top: 18px; background: var(--turq); color: #ffffff; padding: 16px 20px 12px; }
 .shabbat-head { display: flex; justify-content: space-between; align-items: baseline; }
-.shabbat-head h2 { margin: 0; line-height: 1.5; font-family: var(--display); font-weight: 400; font-size: 26px; }
-#shabbat-count { font-size: 13px; color: var(--muted); }
-.sh-grid { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.shabbat-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.5; }
+#shabbat-count { font-size: 14px; }
+.sh-grid { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
 .sh-grid li.fresh { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
 .sh {
   display: flex; align-items: center; gap: 10px;
   width: 100%; min-height: 44px; padding: 0;
-  border: 0; background: transparent; text-align: right; font-size: 16px;
+  border: 0; background: transparent; color: #ffffff; text-align: right; font-size: 16px;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
-.sh .box { width: 14px; height: 14px; flex-shrink: 0; }
-.sh .box svg path { stroke-dasharray: 16; stroke-dashoffset: 16; }
-.sh.on { color: var(--muted); }
-.sh.on .box { background: var(--clay); border-color: var(--clay); }
+.sh .box { width: 16px; height: 16px; flex-shrink: 0; border-color: #ffffff; }
+.sh .box svg path { stroke: var(--turq); stroke-dasharray: 16; stroke-dashoffset: 16; }
+.sh .strike { background: #ffffff; }
+.sh.on { color: #d5ecec; }
+.sh.on .box { background: #ffffff; }
 .sh.on.just .box { animation: pop .35s ease; }
 .sh.on .box svg path { stroke-dashoffset: 0; }
 .sh.on .strike { width: 100%; }
+.shabbat .hint { color: #d5ecec; }
 .hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 
 /* ---------- חלומות שהגשמנו ---------- */
-.won-box { margin-top: 18px; border-top: 3px double var(--frame); padding-top: 16px; }
-.won-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 16px; }
+.won-box { margin-top: 10px; border-top: 3px double var(--line); padding: 12px 0 6px; }
+.won-label { font-size: 13px; letter-spacing: .25em; color: var(--pine-dark); text-align: center; }
+.won-list { list-style: none; margin: 6px 0 0; padding: 0; font-size: 16px; }
 .won { display: flex; align-items: center; gap: 6px; min-height: 44px; }
 .won.fresh { animation: rise .6s cubic-bezier(.2,.7,.2,1) .2s both; }
 .won.fresh .wd { animation: stamp .55s cubic-bezier(.3,1.4,.5,1) .6s both; }
@@ -189,61 +190,62 @@ button { cursor: pointer; }
 .wd { font-size: 14px; color: var(--muted); white-space: nowrap; display: inline-block; }
 
 /* ---------- היסטוריה ---------- */
-.history { margin-top: 44px; }
+.history { margin-top: 36px; }
 .history-head { display: flex; align-items: center; gap: 12px; }
-.history-head .line { flex: 1; height: 1px; background: var(--frame); }
-.history-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; }
-.hist-list { list-style: none; margin: 14px 0 0; padding: 0; font-size: 16px; }
+.history-head .line { flex: 1; height: 1px; background: var(--ink); opacity: .35; }
+.history-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.5; }
+.hist-list { list-style: none; margin: 10px 0 0; padding: 0; font-size: 16px; }
 .hist { display: flex; align-items: center; gap: 10px; min-height: 50px; border-bottom: 1px dashed var(--line); }
 .hist.fresh { animation: arrive .5s cubic-bezier(.2,.7,.2,1) .1s both; }
 .hist.fresh .date { animation: stamp .55s cubic-bezier(.3,1.4,.5,1) .45s both; }
 .hist.leaving { animation: collapse .4s ease forwards; overflow: hidden; }
-.date { font-size: 12px; color: var(--clay); border: 1px solid var(--clay); border-radius: 3px; padding: 1px 6px; display: inline-block; flex-shrink: 0; }
+.date { font-size: 12px; color: var(--turq-dark); border: 1px solid var(--turq); border-radius: 3px; padding: 1px 6px; display: inline-block; flex-shrink: 0; background: var(--paper); }
 .htxt { flex: 1; min-width: 0; color: var(--muted); text-decoration: line-through; overflow-wrap: anywhere; }
-.ret { font-size: 13px; color: var(--sage); white-space: nowrap; }
+.ret { font-size: 13px; color: var(--turq-dark); white-space: nowrap; }
+.history .empty { border-top: 0; }
 .back, .link-btn, .more {
   min-height: 44px; border: 0; background: transparent; padding: 0 4px;
-  color: var(--clay); font-size: 15px; text-decoration: underline; text-underline-offset: 3px;
+  color: var(--pine-dark); font-size: 15px; text-decoration: underline; text-underline-offset: 3px;
 }
 .more { display: block; margin: 10px auto 0; }
 
 /* ---------- חלון עריכה ---------- */
 dialog {
   position: fixed; inset: auto 0 0 0;
-  width: 100%; max-width: 480px; margin: 0 auto;
+  width: 100%; max-width: 560px; margin: 0 auto;
   max-height: 92vh; overflow: auto;
-  border: 3px double var(--ink); border-bottom: 0;
+  border: 0; border-top: 14px solid var(--pine);
   background: var(--paper); color: var(--ink);
-  padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
 }
 dialog[open] { animation: sheet .38s cubic-bezier(.2,.8,.2,1); }
-dialog::backdrop { background: rgba(59,49,40,.38); }
-dialog h2 { margin: 0 0 12px; font-family: var(--display); font-weight: 400; font-size: 28px; text-align: center; }
-fieldset { border: 0; margin: 14px 0 0; padding: 0; }
-.field-label { display: block; font-size: 13px; letter-spacing: .2em; color: var(--clay); margin: 12px 0 6px; padding: 0; }
+dialog::backdrop { background: rgba(30,28,26,.4); }
+dialog h2 { margin: 0 0 8px; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.5; text-align: center; }
+fieldset { border: 0; margin: 12px 0 0; padding: 0; }
+.field-label { display: block; font-size: 13px; letter-spacing: .2em; color: var(--turq-dark); margin: 12px 0 6px; padding: 0; }
 .field {
   width: 100%; height: 48px; padding: 0 12px;
-  border: 1px solid var(--ink); background: #fffdf7; border-radius: 0; font-size: 17px;
+  border: 1px solid #8a7a62; background: #ffffff; border-radius: 0; font-size: 17px;
 }
 select.field { width: auto; min-width: 90px; }
 .opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .opt { position: relative; }
 .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.opt span { display: flex; align-items: center; height: 40px; padding: 0 14px; border: 1px solid var(--frame); font-size: 15px; transition: background .2s, color .2s; }
+.opt span { display: flex; align-items: center; height: 40px; padding: 0 12px; border: 1px solid #8a7a62; font-size: 15px; transition: background .2s, color .2s; }
 .opt input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.opt input:focus-visible + span { outline: 2px solid var(--clay); outline-offset: 2px; }
+.opt input:focus-visible + span { outline: 2px solid var(--turq); outline-offset: 2px; }
 .check-line { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 12px; }
-.check-line input { width: 20px; height: 20px; accent-color: var(--clay); }
+.check-line input { width: 20px; height: 20px; accent-color: var(--turq); }
 .rep-detail { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .sheet-actions { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
-.sheet-actions .danger { margin-inline-start: auto; }
+.sheet-actions .danger { margin-inline-start: auto; color: var(--rust); }
 
 /* ---------- תנועה ---------- */
 .rise { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@keyframes rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-8deg); } }
-@keyframes collapse { from { max-height: 140px; opacity: 1; } to { max-height: 0; min-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; border-bottom-color: transparent; } }
+@keyframes fade { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes collapse { from { max-height: 140px; opacity: 1; } to { max-height: 0; min-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; border-color: transparent; } }
 @keyframes arrive { from { max-height: 0; opacity: 0; transform: translateY(-10px); } to { max-height: 140px; opacity: 1; transform: none; } }
 @keyframes stamp { 0% { opacity: 0; transform: scale(1.8) rotate(-12deg); } 60% { opacity: 1; transform: scale(.92) rotate(2deg); } 100% { transform: scale(1) rotate(0); } }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
@@ -258,22 +260,3 @@ select.field { width: auto; min-width: 90px; }
     transition-delay: 0s !important;
   }
 }
-
-/* ---------- כניסה ---------- */
-.login {
-  position: fixed; inset: 0; z-index: 10;
-  background: var(--linen);
-  display: flex; align-items: center; justify-content: center;
-  padding: 24px 16px;
-}
-.login-card {
-  width: 100%; max-width: 380px;
-  border: 3px double var(--ink); background: var(--paper);
-  padding: 28px 22px 24px; text-align: center;
-  animation: rise .7s cubic-bezier(.2,.7,.2,1) both;
-}
-.login-card .field-label { text-align: right; }
-.login-err { min-height: 22px; margin: 10px 0 0; color: var(--clay); font-size: 14px; }
-.login-btn { width: 100%; margin-top: 6px; }
-.foot { margin-top: 48px; text-align: center; }
-.login-card .display { margin-bottom: 30px; }

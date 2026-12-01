@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2eadb">
+<meta name="theme-color" content="#2a7f80">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="מה צריך בבית">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>מה צריך בבית</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>מה צריך בבית שלנו</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,22 +16,21 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="wrap">
 
-  <header class="masthead rise">
-    <div class="label">רשימות הבית</div>
-    <h1 class="display">מה צריך בבית</h1>
-    <div class="byline" id="byline">
-      <span class="rule rule-a"></span>
-      <span id="subtitle"></span>
-      <span class="rule rule-b"></span>
-    </div>
-  </header>
+<!-- המשולשים של הקיר, מאחורי הכול -->
+<div class="wall" aria-hidden="true">
+  <span class="tri tri-1"></span>
+  <span class="tri tri-2"></span>
+  <span class="tri tri-3"></span>
+</div>
+
+<header class="hero" id="hero">
+  <div class="hero-photo" id="hero-photo"></div>
+  <h1 class="title"><span>מה צריך בבית שלנו</span></h1>
+</header>
+
+<main class="shelf">
   <p id="sync" class="sync" aria-live="polite"></p>
-
-  <figure class="photo rise" id="photo" hidden>
-    <img id="photo-img" alt="הבית שלנו">
-  </figure>
 
   <form class="adder rise" id="adder" autocomplete="off">
     <div class="adder-row">
@@ -41,53 +40,41 @@
     </div>
     <div class="chips" id="chips" role="group" aria-label="לאיזו רשימה">
       <button type="button" class="chip sel" data-list="now" aria-pressed="true">מיידי ושוטף</button>
-      <button type="button" class="chip" data-list="projects" aria-pressed="false">פרויקטים</button>
-      <button type="button" class="chip" data-list="dreams" aria-pressed="false">חלומות</button>
-      <button type="button" class="chip" data-list="shabbat" aria-pressed="false">לפני שבת</button>
+      <button type="button" class="chip" data-list="projects" aria-pressed="false">פרויקטים לבית</button>
+      <button type="button" class="chip" data-list="dreams" aria-pressed="false">חלומות ליום אחד</button>
+      <button type="button" class="chip shabbat-only" data-list="shabbat" aria-pressed="false">לפני שבת</button>
     </div>
   </form>
 
-  <section class="card rise" style="animation-delay:.3s" aria-labelledby="h-now">
-    <div class="card-head">
-      <div class="label">א׳</div>
-      <h2 id="h-now">מיידי ושוטף</h2>
-      <div class="orn" aria-hidden="true"><span>❦</span></div>
-    </div>
-    <ul class="rows" id="list-now"></ul>
-  </section>
-
-  <section class="shabbat rise" style="animation-delay:.4s" aria-labelledby="h-shabbat">
+  <section class="shabbat shabbat-only rise" aria-labelledby="h-shabbat">
     <div class="shabbat-head">
       <h2 id="h-shabbat">לפני שבת</h2>
       <span id="shabbat-count" aria-live="polite"></span>
     </div>
     <ul class="sh-grid" id="list-shabbat"></ul>
-    <p class="hint">מתחדש כל יום ראשון · לחיצה ארוכה לעריכה</p>
+    <p class="hint">לחיצה ארוכה לעריכה</p>
   </section>
 
-  <section class="card rise" style="animation-delay:.5s" aria-labelledby="h-projects">
-    <div class="card-head">
-      <div class="label">ב׳</div>
-      <h2 id="h-projects">פרויקטים לבית</h2>
-      <div class="orn" aria-hidden="true"><span>❦</span></div>
-    </div>
+  <section class="card card-now rise" style="animation-delay:.1s" aria-labelledby="h-now">
+    <h2 id="h-now">מיידי ושוטף</h2>
+    <ul class="rows" id="list-now"></ul>
+  </section>
+
+  <section class="card card-projects rise" style="animation-delay:.2s" aria-labelledby="h-projects">
+    <h2 id="h-projects">פרויקטים לבית</h2>
     <ul class="rows" id="list-projects"></ul>
   </section>
 
-  <section class="card rise" style="animation-delay:.6s" aria-labelledby="h-dreams">
-    <div class="card-head">
-      <div class="label">ג׳</div>
-      <h2 id="h-dreams">חלומות</h2>
-      <div class="orn" aria-hidden="true"><span>❦</span></div>
-    </div>
+  <section class="card card-dreams rise" style="animation-delay:.3s" aria-labelledby="h-dreams">
+    <h2 id="h-dreams">חלומות ליום אחד</h2>
     <ul class="rows" id="list-dreams"></ul>
     <div class="won-box" id="won-box" hidden>
-      <div class="label label-sage">חלומות שהגשמנו</div>
+      <div class="won-label">חלומות שהגשמנו</div>
       <ul class="won-list" id="list-won"></ul>
     </div>
   </section>
 
-  <section class="history rise" style="animation-delay:.7s" aria-labelledby="h-history">
+  <section class="history rise" style="animation-delay:.4s" aria-labelledby="h-history">
     <div class="history-head">
       <span class="line"></span>
       <h2 id="h-history">מה שכבר עשינו</h2>
@@ -96,25 +83,7 @@
     <ul class="hist-list" id="list-history"></ul>
     <button type="button" class="more" id="more" hidden></button>
   </section>
-
-  <footer class="foot" id="foot" hidden>
-    <button type="button" class="link-btn" id="logout">יציאה מהחשבון</button>
-  </footer>
-
 </main>
-
-<section class="login" id="login" hidden aria-labelledby="login-title">
-  <form class="login-card" id="login-form">
-    <div class="label">רשימות הבית</div>
-    <h1 class="display" id="login-title">מה צריך בבית</h1>
-    <label class="field-label" for="l-email">מייל</label>
-    <input id="l-email" class="field" type="email" autocomplete="username" dir="ltr" required>
-    <label class="field-label" for="l-pass">סיסמה</label>
-    <input id="l-pass" class="field" type="password" autocomplete="current-password" dir="ltr" required>
-    <p class="login-err" id="login-err" aria-live="polite"></p>
-    <button type="submit" class="add-btn login-btn">כניסה</button>
-  </form>
-</section>
 
 <dialog id="sheet" aria-labelledby="sheet-title">
   <form method="dialog" id="sheet-form">
@@ -127,9 +96,9 @@
       <legend class="field-label">באיזו רשימה</legend>
       <div class="opts">
         <label class="opt"><input type="radio" name="e-list" value="now"><span>מיידי ושוטף</span></label>
-        <label class="opt"><input type="radio" name="e-list" value="projects"><span>פרויקטים</span></label>
-        <label class="opt"><input type="radio" name="e-list" value="dreams"><span>חלומות</span></label>
-        <label class="opt"><input type="radio" name="e-list" value="shabbat"><span>לפני שבת</span></label>
+        <label class="opt"><input type="radio" name="e-list" value="projects"><span>פרויקטים לבית</span></label>
+        <label class="opt"><input type="radio" name="e-list" value="dreams"><span>חלומות ליום אחד</span></label>
+        <label class="opt shabbat-only"><input type="radio" name="e-list" value="shabbat"><span>לפני שבת</span></label>
       </div>
     </fieldset>
 
@@ -165,7 +134,8 @@
   </form>
 </dialog>
 
-<script src="vendor/supabase.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
