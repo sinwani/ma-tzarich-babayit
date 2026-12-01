@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2eadb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מה צריך בבית">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>מה צריך בבית</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+
+  <header class="masthead rise">
+    <div class="label">רשימות הבית</div>
+    <h1 class="display">מה צריך בבית</h1>
+    <div class="byline" id="byline">
+      <span class="rule rule-a"></span>
+      <span id="subtitle"></span>
+      <span class="rule rule-b"></span>
+    </div>
+  </header>
+  <p id="sync" class="sync" aria-live="polite"></p>
+
+  <figure class="photo rise" id="photo" hidden>
+    <img id="photo-img" alt="הבית שלנו">
+  </figure>
+
+  <form class="adder rise" id="adder" autocomplete="off">
+    <div class="adder-row">
+      <label for="new-text" class="sr">מה צריך?</label>
+      <input id="new-text" placeholder="מה צריך?" enterkeyhint="done">
+      <button type="submit" class="add-btn">לרשימה</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="לאיזו רשימה">
+      <button type="button" class="chip sel" data-list="now" aria-pressed="true">מיידי ושוטף</button>
+      <button type="button" class="chip" data-list="projects" aria-pressed="false">פרויקטים</button>
+      <button type="button" class="chip" data-list="dreams" aria-pressed="false">חלומות</button>
+      <button type="button" class="chip" data-list="shabbat" aria-pressed="false">לפני שבת</button>
+    </div>
+  </form>
+
+  <section class="card rise" style="animation-delay:.3s" aria-labelledby="h-now">
+    <div class="card-head">
+      <div class="label">א׳</div>
+      <h2 id="h-now">מיידי ושוטף</h2>
+      <div class="orn" aria-hidden="true"><span>❦</span></div>
+    </div>
+    <ul class="rows" id="list-now"></ul>
+  </section>
+
+  <section class="shabbat rise" style="animation-delay:.4s" aria-labelledby="h-shabbat">
+    <div class="shabbat-head">
+      <h2 id="h-shabbat">לפני שבת</h2>
+      <span id="shabbat-count" aria-live="polite"></span>
+    </div>
+    <ul class="sh-grid" id="list-shabbat"></ul>
+    <p class="hint">מתחדש כל יום ראשון · לחיצה ארוכה לעריכה</p>
+  </section>
+
+  <section class="card rise" style="animation-delay:.5s" aria-labelledby="h-projects">
+    <div class="card-head">
+      <div class="label">ב׳</div>
+      <h2 id="h-projects">פרויקטים לבית</h2>
+      <div class="orn" aria-hidden="true"><span>❦</span></div>
+    </div>
+    <ul class="rows" id="list-projects"></ul>
+  </section>
+
+  <section class="card rise" style="animation-delay:.6s" aria-labelledby="h-dreams">
+    <div class="card-head">
+      <div class="label">ג׳</div>
+      <h2 id="h-dreams">חלומות</h2>
+      <div class="orn" aria-hidden="true"><span>❦</span></div>
+    </div>
+    <ul class="rows" id="list-dreams"></ul>
+    <div class="won-box" id="won-box" hidden>
+      <div class="label label-sage">חלומות שהגשמנו</div>
+      <ul class="won-list" id="list-won"></ul>
+    </div>
+  </section>
+
+  <section class="history rise" style="animation-delay:.7s" aria-labelledby="h-history">
+    <div class="history-head">
+      <span class="line"></span>
+      <h2 id="h-history">מה שכבר עשינו</h2>
+      <span class="line"></span>
+    </div>
+    <ul class="hist-list" id="list-history"></ul>
+    <button type="button" class="more" id="more" hidden></button>
+  </section>
+
+</main>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <form method="dialog" id="sheet-form">
+    <h2 id="sheet-title">עריכה</h2>
+
+    <label class="field-label" for="e-text">שם</label>
+    <input id="e-text" class="field" required>
+
+    <fieldset>
+      <legend class="field-label">באיזו רשימה</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="e-list" value="now"><span>מיידי ושוטף</span></label>
+        <label class="opt"><input type="radio" name="e-list" value="projects"><span>פרויקטים</span></label>
+        <label class="opt"><input type="radio" name="e-list" value="dreams"><span>חלומות</span></label>
+        <label class="opt"><input type="radio" name="e-list" value="shabbat"><span>לפני שבת</span></label>
+      </div>
+    </fieldset>
+
+    <label class="check-line"><input type="checkbox" id="e-pin"><span>נעוץ למעלה</span></label>
+
+    <fieldset id="e-rep-box">
+      <legend class="field-label">חוזרת?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="e-rep" value="none"><span>לא</span></label>
+        <label class="opt"><input type="radio" name="e-rep" value="weekly"><span>כל שבוע</span></label>
+        <label class="opt"><input type="radio" name="e-rep" value="monthly"><span>כל חודש</span></label>
+      </div>
+      <div class="rep-detail" id="e-weekly" hidden>
+        <label for="e-wday">ביום</label>
+        <select id="e-wday" class="field">
+          <option value="0">ראשון</option><option value="1">שני</option><option value="2">שלישי</option>
+          <option value="3">רביעי</option><option value="4">חמישי</option><option value="5">שישי</option><option value="6">שבת</option>
+        </select>
+      </div>
+      <div class="rep-detail" id="e-monthly" hidden>
+        <label for="e-mday">בתאריך</label>
+        <select id="e-mday" class="field"></select>
+        <span>בחודש</span>
+      </div>
+      <p class="hint">אחרי שמסמנים בוצע היא נעלמת וחוזרת לבד.</p>
+    </fieldset>
+
+    <div class="sheet-actions">
+      <button type="button" class="add-btn" id="e-save">שמירה</button>
+      <button type="button" class="link-btn" id="e-cancel">ביטול</button>
+      <button type="button" class="link-btn danger" id="e-delete">מחיקה</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

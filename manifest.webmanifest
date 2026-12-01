@@ -1,0 +1,11 @@
+{
+  "name": "מה צריך בבית",
+  "short_name": "מה צריך",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2eadb",
+  "theme_color": "#f2eadb"
+}
