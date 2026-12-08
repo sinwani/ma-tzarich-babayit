@@ -21,6 +21,10 @@ function loadState() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
 }
 let S = Object.assign({ ex: {}, code: {}, settings: {}, updated: 0 }, loadState());
+// כתובת הסנכרון של ידידיה: כל מכשיר שפותח את האתר מסתנכרן אוטומטית
+const DEFAULT_SYNC = 'https://script.google.com/macros/s/AKfycbyKcamfPzc0rIyGQLRktJ0vjJ3Z_hkILm6NSds50uCBiTBi_1Pv2uYaBz7P60bLs4f6/exec';
+S.settings = S.settings || {};
+if (!S.settings.syncUrl) S.settings.syncUrl = DEFAULT_SYNC;
 function save(sync = true) {
   S.updated = Date.now();
   try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { }
