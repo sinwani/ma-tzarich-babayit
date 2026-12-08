@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מבוא למדמ"ח — לומדים ועושים</title>
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f5fd0">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <header class="top">
@@ -23,5 +26,6 @@
 </footer>
 <script src="data/course.js"></script>
 <script src="app.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>
