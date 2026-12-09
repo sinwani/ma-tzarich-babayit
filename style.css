@@ -40,8 +40,24 @@ button { cursor: pointer; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
 
-/* "לפני שבת" מופיעה רק משישי בבוקר עד מוצאי שבת */
-body:not(.is-shabbat) .shabbat-only { display: none !important; }
+/* "לפני שבת": משישי בבוקר עד מוצאי שבת פתוחה למעלה; באמצע השבוע מקופלת למטה, ונפתחת לעריכה */
+.shelf { display: flex; flex-direction: column; }
+.sync { order: 0; }
+.adder { order: 1; }
+.shabbat { order: 2; }
+.card-now { order: 3; }
+.card-projects { order: 4; }
+.card-dreams { order: 5; }
+.history { order: 7; }
+body:not(.is-shabbat) .shabbat { order: 6; padding: 10px 20px; }
+body:not(.is-shabbat) .shabbat h2 { font-size: 24px; }
+body:not(.is-shabbat) .shabbat:not(.open) .sh-grid,
+body:not(.is-shabbat) .shabbat:not(.open) .hint { display: none; }
+.sh-open {
+  display: none; min-height: 44px; padding: 0; border: 0; background: transparent;
+  color: #ffffff; font-size: 15px; text-decoration: underline; text-underline-offset: 3px;
+}
+body:not(.is-shabbat) .sh-open { display: inline-block; }
 
 /* ---------- הקיר: משולשי טורקיז כמו בסלון ---------- */
 .wall { position: fixed; inset: 0; z-index: 0; pointer-events: none; }

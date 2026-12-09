@@ -39,34 +39,35 @@
       <button type="submit" class="add-btn">לרשימה</button>
     </div>
     <div class="chips" id="chips" role="group" aria-label="לאיזו רשימה">
-      <button type="button" class="chip sel" data-list="now" aria-pressed="true">מיידי ושוטף</button>
-      <button type="button" class="chip" data-list="projects" aria-pressed="false">פרויקטים לבית</button>
-      <button type="button" class="chip" data-list="dreams" aria-pressed="false">חלומות ליום אחד</button>
-      <button type="button" class="chip shabbat-only" data-list="shabbat" aria-pressed="false">לפני שבת</button>
+      <button type="button" class="chip sel" data-list="now" aria-pressed="true">מיידי</button>
+      <button type="button" class="chip" data-list="projects" aria-pressed="false">לבית</button>
+      <button type="button" class="chip" data-list="dreams" aria-pressed="false">חלומות שנגשים יום אחד</button>
+      <button type="button" class="chip" data-list="shabbat" aria-pressed="false">לפני שבת</button>
     </div>
   </form>
 
-  <section class="shabbat shabbat-only rise" aria-labelledby="h-shabbat">
+  <section class="shabbat rise" id="shabbat" aria-labelledby="h-shabbat">
     <div class="shabbat-head">
       <h2 id="h-shabbat">לפני שבת</h2>
       <span id="shabbat-count" aria-live="polite"></span>
     </div>
+    <button type="button" class="sh-open" id="sh-open" aria-expanded="false" aria-controls="list-shabbat">לפתוח ולערוך</button>
     <ul class="sh-grid" id="list-shabbat"></ul>
     <p class="hint">לחיצה ארוכה לעריכה</p>
   </section>
 
   <section class="card card-now rise" style="animation-delay:.1s" aria-labelledby="h-now">
-    <h2 id="h-now">מיידי ושוטף</h2>
+    <h2 id="h-now">מיידי</h2>
     <ul class="rows" id="list-now"></ul>
   </section>
 
   <section class="card card-projects rise" style="animation-delay:.2s" aria-labelledby="h-projects">
-    <h2 id="h-projects">פרויקטים לבית</h2>
+    <h2 id="h-projects">לבית</h2>
     <ul class="rows" id="list-projects"></ul>
   </section>
 
   <section class="card card-dreams rise" style="animation-delay:.3s" aria-labelledby="h-dreams">
-    <h2 id="h-dreams">חלומות ליום אחד</h2>
+    <h2 id="h-dreams">חלומות שנגשים יום אחד</h2>
     <ul class="rows" id="list-dreams"></ul>
     <div class="won-box" id="won-box" hidden>
       <div class="won-label">חלומות שהגשמנו</div>
@@ -95,10 +96,10 @@
     <fieldset>
       <legend class="field-label">באיזו רשימה</legend>
       <div class="opts">
-        <label class="opt"><input type="radio" name="e-list" value="now"><span>מיידי ושוטף</span></label>
-        <label class="opt"><input type="radio" name="e-list" value="projects"><span>פרויקטים לבית</span></label>
-        <label class="opt"><input type="radio" name="e-list" value="dreams"><span>חלומות ליום אחד</span></label>
-        <label class="opt shabbat-only"><input type="radio" name="e-list" value="shabbat"><span>לפני שבת</span></label>
+        <label class="opt"><input type="radio" name="e-list" value="now"><span>מיידי</span></label>
+        <label class="opt"><input type="radio" name="e-list" value="projects"><span>לבית</span></label>
+        <label class="opt"><input type="radio" name="e-list" value="dreams"><span>חלומות שנגשים יום אחד</span></label>
+        <label class="opt"><input type="radio" name="e-list" value="shabbat"><span>לפני שבת</span></label>
       </div>
     </fieldset>
 

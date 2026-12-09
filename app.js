@@ -3,7 +3,7 @@
 (function () {
   const C = Object.assign({ firebase: null, photo: '' }, window.APP_CONFIG || {});
   const REMOTE = !!(C.firebase && C.firebase.projectId && window.firebase);
-  const LISTS = { now: 'מיידי ושוטף', projects: 'פרויקטים לבית', dreams: 'חלומות ליום אחד', shabbat: 'לפני שבת' };
+  const LISTS = { now: 'מיידי', projects: 'לבית', dreams: 'חלומות שנגשים יום אחד', shabbat: 'לפני שבת' };
   const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
   const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
   const K_LOCAL = 'mtb-local-v2';   // מצב ניסיון: כל הנתונים
@@ -47,7 +47,6 @@
   function applyShabbatVisibility() {
     const on = isShabbatTime();
     document.body.classList.toggle('is-shabbat', on);
-    if (!on && target === 'shabbat') selectTarget('now');
   }
 
   // המועד הבא אחרי `from` שבו המשימה צריכה לחזור
@@ -199,6 +198,11 @@
   function shabbatCount() {
     const all = items.filter((i) => i.list === 'shabbat');
     const left = all.filter((i) => i.status !== 'done').length;
+    if (!isShabbatTime()) {
+      // באמצע השבוע: רק כמה פריטים יש, והרשימה נפתחת בשישי
+      $('#shabbat-count').textContent = all.length + ' פריטים · נפתח בשישי';
+      return;
+    }
     $('#shabbat-count').textContent = !all.length ? '' : left === 0 ? 'הכול מוכן. שבת שלום' : 'נשארו ' + left;
   }
 
@@ -345,7 +349,17 @@
     shabbatCount();
   }
 
+  // באמצע השבוע "לפני שבת" מקופלת; פותחים אותה כדי לערוך
+  function openShabbat(open) {
+    const sec = $('#shabbat');
+    sec.classList.toggle('open', open);
+    const btn = $('#sh-open');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'לסגור' : 'לפתוח ולערוך';
+  }
+
   function add(text) {
+    if (target === 'shabbat' && !isShabbatTime()) openShabbat(true);
     const it = normItem({ id: uid(), text, list: target, sort: target === 'shabbat' ? bottomSort(target) : topSort(target) });
     items.push(it);
     flash(it.id);
@@ -598,6 +612,8 @@
       input.focus();
     });
 
+    $('#sh-open').addEventListener('click', () => openShabbat(!$('#shabbat').classList.contains('open')));
+
     $('#chips').addEventListener('click', (e) => {
       const chip = e.target.closest('.chip');
       if (chip) selectTarget(chip.dataset.list);
@@ -647,7 +663,7 @@
     sheet.addEventListener('click', (e) => { if (e.target === sheet) closeEdit(); });
 
     // כשחוזרים לאפליקציה, או כשעובר יום: לבדוק מה צריך לחזור ואם הגיע יום שישי
-    const recheck = () => { applyShabbatVisibility(); reopenDue(); status(); };
+    const recheck = () => { applyShabbatVisibility(); shabbatCount(); reopenDue(); status(); };
     document.addEventListener('visibilitychange', () => { if (!document.hidden) recheck(); });
     window.addEventListener('online', status);
     window.addEventListener('offline', status);
