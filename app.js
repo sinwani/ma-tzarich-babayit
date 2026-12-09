@@ -1,12 +1,14 @@
 'use strict';
 
 (function () {
-  const C = Object.assign({ firebase: null, photo: '' }, window.APP_CONFIG || {});
-  const REMOTE = !!(C.firebase && C.firebase.projectId && window.firebase);
+  const C = Object.assign({ store: '', photo: '' }, window.APP_CONFIG || {});
+  const REMOTE = !!C.store;
   const LISTS = { now: 'מיידי ושוטף', projects: 'פרויקטים לבית', dreams: 'חלומות ליום אחד', shabbat: 'לפני שבת' };
   const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
   const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
-  const K_LOCAL = 'mtb-local-v2';   // מצב ניסיון: כל הנתונים
+  const K_LOCAL = 'mtb-local-v2';     // מצב ניסיון: כל הנתונים
+  const K_CACHE = 'mtb-cache-v3';     // מצב מחובר: עותק בטלפון, כדי שהמסך ייפתח מיד ויעבוד גם בלי אינטרנט
+  const K_MIGRATED = 'mtb-migrated-v1';
   const HISTORY_PAGE = 20;
   const SHABBAT_DEFAULTS = ['חלות', 'נרות', 'יין לקידוש', 'פלטה', 'פרחים לשולחן', 'שעון שבת'];
   // אפשר לראות את "לפני שבת" גם באמצע השבוע, עם ?shabbat=1 בסוף הכתובת
@@ -15,15 +17,12 @@
   const CHECK = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#ffffff" stroke-width="1.8" aria-hidden="true"><path d="M2 6.5l2.6 2.5L10 3"/></svg>';
   const GRIP = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10"/></svg>';
 
-  let fs = null;          // החיבור ל-Firestore
   let items = [];         // המטלות
   let history = [];       // מה שבוצע, לפי תאריך
-  let remote = null;      // מה שהגיע אחרון מהמאגר
   let target = 'now';
   let showAllHistory = false;
   let editingId = null;
   let deleteArmed = false;
-  let pendingWrites = false;
   let lastError = false;
   const fresh = new Set();  // שורות שזה עתה הגיעו למקומן (לאנימציה)
   const busy = new Set();   // שורות באמצע אנימציה
@@ -83,51 +82,132 @@
       doneOn: it.doneOn || '',
       repeat: it.repeat === 'weekly' || it.repeat === 'monthly' ? it.repeat : 'none',
       repeatDay: it.repeatDay === '' || it.repeatDay == null ? '' : String(it.repeatDay),
-      nextDue: it.nextDue || ''
+      nextDue: it.nextDue || '',
+      updatedAt: Number(it.updatedAt) || 0
     };
   }
   function normHist(h) {
-    return { id: String(h.id), itemId: h.itemId || '', text: String(h.text || ''), list: h.list || 'now', doneOn: h.doneOn || '', createdAt: h.createdAt || '' };
+    return {
+      id: String(h.id), itemId: h.itemId || '', text: String(h.text || ''), list: h.list || 'now',
+      doneOn: h.doneOn || '', createdAt: h.createdAt || '', updatedAt: Number(h.updatedAt) || 0
+    };
   }
-  const data = (o) => { const c = Object.assign({}, o); delete c.id; return c; };
+  function normDoc(d) {
+    d = d || {};
+    return {
+      items: (d.items || []).map(normItem),
+      history: (d.history || []).map(normHist),
+      tombstones: Object.assign({}, d.tombstones || {}),
+      seeded: !!d.seeded   // כבר הוכנסה רשימת "לפני שבת" הבסיסית
+    };
+  }
+  const byId = (x, y) => (x.id < y.id ? -1 : 1);
+  const canon = (d) => JSON.stringify([
+    d.items.slice().sort(byId), d.history.slice().sort(byId),
+    Object.keys(d.tombstones).sort().map((k) => [k, d.tombstones[k]]),
+    !!d.seeded
+  ]);
 
   /* ---------- שמירה ---------- */
 
   // כל שינוי הוא אחת מארבע פעולות
-  const opItem = (it) => ({ col: 'items', id: it.id, set: data(it) });
+  const opItem = (it) => ({ col: 'items', id: it.id });
   const opDelItem = (id) => ({ col: 'items', id, del: true });
-  const opHist = (h) => ({ col: 'history', id: h.id, set: data(h) });
+  const opHist = (h) => ({ col: 'history', id: h.id });
   const opDelHist = (id) => ({ col: 'history', id, del: true });
+
+  let tombstones = {};  // מה נמחק ומתי, כדי שמחיקה לא "תחזור" מהטלפון השני
+  let dirty = false;    // יש שינוי שעוד לא נשמר במאגר
+  let syncing = false;
+  let again = false;
+  let syncTimer = null;
+  let pendingDoc = null;
+
+  let seeded = false;
+  const localDoc = () => ({ items, history, tombstones, seeded });
+  function saveLocal() { write(REMOTE ? K_CACHE : K_LOCAL, localDoc()); }
 
   function commit(ops) {
     if (!ops.length) return;
-    if (!REMOTE) { write(K_LOCAL, { items, history }); return; }
-    // Firestore שומר קודם בטלפון ושולח כשיש חיבור, לבד
-    const batch = fs.batch();
+    const now = Date.now();
     ops.forEach((op) => {
-      const ref = fs.collection(op.col).doc(op.id);
-      if (op.del) batch.delete(ref); else batch.set(ref, op.set);
+      if (op.del) { tombstones[op.id] = now; return; }
+      const o = (op.col === 'items' ? items : history).find((x) => x.id === op.id);
+      if (o) o.updatedAt = now;
     });
-    batch.commit().then(() => { lastError = false; status(); }).catch((e) => {
-      console.warn('שמירה נכשלה', e);
-      lastError = true;
-      status();
-    });
+    saveLocal();
+    if (REMOTE) { dirty = true; status(); scheduleSync(600); }
   }
 
-  const sig = (its, hs) => JSON.stringify([
-    its.map(normItem).sort((x, y) => (x.id < y.id ? -1 : 1)),
-    hs.map((h) => h.id).sort()
-  ]);
+  // מיזוג של שני עותקים: לכל שורה נשאר העדכון האחרון, ומחיקה גוברת על מה שנכתב לפניה
+  function merge(a, b) {
+    a = normDoc(a);
+    b = normDoc(b);
+    const tomb = Object.assign({}, a.tombstones);
+    Object.keys(b.tombstones).forEach((id) => { tomb[id] = Math.max(tomb[id] || 0, b.tombstones[id]); });
+    const old = Date.now() - 90 * 864e5;
+    Object.keys(tomb).forEach((id) => { if (tomb[id] < old) delete tomb[id]; });
+    const pick = (x, y) => {
+      const m = new Map();
+      x.concat(y).forEach((o) => { const cur = m.get(o.id); if (!cur || o.updatedAt > cur.updatedAt) m.set(o.id, o); });
+      return Array.from(m.values()).filter((o) => !(tomb[o.id] >= o.updatedAt));
+    };
+    return { items: pick(a.items, b.items), history: pick(a.history, b.history), tombstones: tomb, seeded: a.seeded || b.seeded };
+  }
+
+  const seedShabbat = () => SHABBAT_DEFAULTS.map((text, i) => normItem({ id: 'shabbat-' + (i + 1), text, list: 'shabbat', sort: i, updatedAt: 1 }));
+
+  function scheduleSync(ms) {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(sync, ms);
+  }
+
+  // סנכרון: קוראים את המאגר, ממזגים עם מה שבטלפון, ושומרים בחזרה אם משהו השתנה
+  async function sync() {
+    if (!REMOTE) return;
+    if (syncing) { again = true; return; }
+    syncing = true;
+    try {
+      const res = await fetch(C.store, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const remoteDoc = normDoc(await res.json());
+      const merged = merge(remoteDoc, localDoc());
+      if (!merged.seeded) { merged.items = merged.items.concat(seedShabbat()); merged.seeded = true; }
+      if (canon(merged) !== canon(remoteDoc)) {
+        const put = await fetch(C.store, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(merged)
+        });
+        if (!put.ok) throw new Error('HTTP ' + put.status);
+      }
+      dirty = false;
+      lastError = false;
+      applyDoc(merged);
+    } catch (e) {
+      console.warn('סנכרון נכשל', e);
+      lastError = true;
+      scheduleSync(10000);
+    } finally {
+      syncing = false;
+      status();
+      if (again) { again = false; scheduleSync(50); }
+    }
+  }
 
   // מה שמגיע מהמאגר (גם שינויים מהטלפון השני) נכנס למסך, אבל לא באמצע אנימציה
-  function applyRemote() {
-    if (!remote || !remote.items || !remote.history || busy.size) return;
-    if (sig(remote.items, remote.history) !== sig(items, history)) {
-      items = remote.items.map(normItem);
-      history = remote.history.map(normHist);
-      render();
-    }
+  function applyDoc(doc) {
+    if (busy.size) { pendingDoc = doc; return; }
+    pendingDoc = null;
+    const final = merge(doc, localDoc());
+    if (canon(final) !== canon(doc)) { dirty = true; scheduleSync(300); }
+    const changed = canon(final) !== canon(normDoc(localDoc()));
+    items = final.items;
+    history = final.history;
+    tombstones = final.tombstones;
+    seeded = final.seeded;
+    saveLocal();
+    if (changed) render();
     reopenDue();
   }
 
@@ -135,11 +215,11 @@
     const el = $('#sync');
     let t = '';
     if (!REMOTE) t = 'מצב ניסיון: הרשימה נשמרת רק במכשיר הזה';
-    else if (lastError) t = 'השמירה נכשלה. כדאי לבדוק את ההגדרות של Firebase';
     else if (!navigator.onLine) t = 'אין חיבור כרגע. השינויים יישמרו כשיחזור';
-    else if (pendingWrites) t = 'שומר…';
+    else if (lastError) t = 'לא הצלחתי לשמור. מנסה שוב…';
+    else if (dirty) t = 'שומר…';
     el.textContent = t;
-    el.classList.toggle('err', lastError || (REMOTE && !navigator.onLine));
+    el.classList.toggle('err', REMOTE && (lastError || !navigator.onLine));
   }
 
   // משימות חוזרות שהגיע זמנן חוזרות לרשימה; "לפני שבת" מתאפסת ביום ראשון
@@ -260,7 +340,7 @@
   // סיום אנימציה: מעדכנים, ואז בודקים אם הגיע משהו מהטלפון השני בינתיים
   function settle(key) {
     busy.delete(key);
-    setTimeout(applyRemote, 0);
+    if (pendingDoc && !busy.size) setTimeout(() => { if (pendingDoc) applyDoc(pendingDoc); }, 0);
   }
 
   function complete(li) {
@@ -647,43 +727,37 @@
     sheet.addEventListener('click', (e) => { if (e.target === sheet) closeEdit(); });
 
     // כשחוזרים לאפליקציה, או כשעובר יום: לבדוק מה צריך לחזור ואם הגיע יום שישי
-    const recheck = () => { applyShabbatVisibility(); reopenDue(); status(); };
+    const recheck = () => { applyShabbatVisibility(); reopenDue(); status(); sync(); };
     document.addEventListener('visibilitychange', () => { if (!document.hidden) recheck(); });
-    window.addEventListener('online', status);
+    window.addEventListener('online', () => { status(); sync(); });
     window.addEventListener('offline', status);
     setInterval(recheck, 60000);
   }
 
-  /* ---------- חיבור ל-Firebase ---------- */
+  /* ---------- חיבור למאגר הנתונים ---------- */
 
   function startRemote() {
-    firebase.initializeApp(C.firebase);
-    fs = firebase.firestore();
-    // שמירה בטלפון: האפליקציה נפתחת מיד ועובדת גם בלי אינטרנט
-    fs.enablePersistence({ synchronizeTabs: true }).catch(() => { /* דפדפן בלי תמיכה: ממשיכים בלי */ });
-    remote = { items: null, history: null };
+    const doc = normDoc(read(K_CACHE, null));
+    // מעבר ממצב ניסיון: מה שהכנסתם באמת עובר למאגר, בלי רשימות הדוגמה
+    const trial = read(K_LOCAL, null);
+    if (trial && !read(K_MIGRATED, false)) {
+      const s = sample();
+      const sampleIds = new Set(s.items.map((i) => i.id).concat(s.history.map((h) => h.id)));
+      const t = normDoc(trial);
+      const now = Date.now();
+      t.items.filter((i) => !sampleIds.has(i.id)).forEach((i) => { i.updatedAt = now; doc.items.push(i); });
+      t.history.filter((h) => !sampleIds.has(h.id) && !sampleIds.has(h.itemId)).forEach((h) => { h.updatedAt = now; doc.history.push(h); });
+      write(K_MIGRATED, true);
+      dirty = true;
+    }
+    items = doc.items;
+    history = doc.history;
+    tombstones = doc.tombstones;
+    seeded = doc.seeded;
+    render();
     status();
-
-    fs.collection('items').onSnapshot({ includeMetadataChanges: true }, (snap) => {
-      remote.items = snap.docs.map((d) => normItem(Object.assign({}, d.data(), { id: d.id })));
-      pendingWrites = snap.metadata.hasPendingWrites;
-      // פעם ראשונה בכלל, כשהמאגר ריק: מכניסים את רשימת "לפני שבת" הבסיסית
-      if (!snap.metadata.fromCache && snap.empty) {
-        const batch = fs.batch();
-        SHABBAT_DEFAULTS.forEach((text, i) => {
-          batch.set(fs.collection('items').doc('shabbat-' + (i + 1)), data(normItem({ id: 'x', text, list: 'shabbat', sort: i })));
-        });
-        batch.commit().catch((e) => console.warn(e));
-      }
-      lastError = false;
-      status();
-      applyRemote();
-    }, (e) => { console.warn('קריאה נכשלה', e); lastError = true; status(); });
-
-    fs.collection('history').orderBy('doneOn', 'desc').limit(1000).onSnapshot((snap) => {
-      remote.history = snap.docs.map((d) => normHist(Object.assign({}, d.data(), { id: d.id })));
-      applyRemote();
-    }, (e) => { console.warn('קריאה נכשלה', e); lastError = true; status(); });
+    sync();
+    setInterval(() => { if (!document.hidden) sync(); }, 15000);
   }
 
   /* ---------- נתוני דוגמה למצב ניסיון ---------- */
@@ -730,7 +804,8 @@
     const st = read(K_LOCAL, null) || sample();
     items = (st.items || []).map(normItem);
     history = (st.history || []).map(normHist);
-    write(K_LOCAL, { items, history });
+    tombstones = Object.assign({}, st.tombstones || {});
+    saveLocal();
     render();
     reopenDue();
     status();
