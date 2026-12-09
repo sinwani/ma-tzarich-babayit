@@ -266,3 +266,9 @@ select.field { width: auto; min-width: 90px; }
 .card.drop-target { outline-color: var(--turq); }
 .row.drop-before { box-shadow: inset 0 3px 0 var(--turq); }
 .row.drop-after { box-shadow: inset 0 -3px 0 var(--turq); }
+
+/* ---------- פתיחת מקום משותף ---------- */
+.setup { background: var(--paper); border-right: 4px solid var(--turq); padding: 16px 18px; margin-bottom: 16px; }
+.setup h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1.5; }
+.setup p { margin: 6px 0 12px; }
+.setup-out code { display: inline-block; margin-top: 6px; padding: 4px 6px; background: #ffffff; border: 1px solid var(--line); font-size: 13px; word-break: break-all; }

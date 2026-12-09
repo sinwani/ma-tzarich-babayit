@@ -32,6 +32,13 @@
 <main class="shelf">
   <p id="sync" class="sync" aria-live="polite"></p>
 
+  <section class="setup" id="setup" hidden>
+    <h2>מקום משותף לנתונים</h2>
+    <p>לוחצים פעם אחת. נפתח מקום שבו הרשימה נשמרת, כדי ששני הטלפונים יראו אותה.</p>
+    <button type="button" class="add-btn" id="setup-btn">פתיחת מקום משותף</button>
+    <p class="setup-out" id="setup-out" aria-live="polite"></p>
+  </section>
+
   <form class="adder rise" id="adder" autocomplete="off">
     <div class="adder-row">
       <label for="new-text" class="sr">מה צריך?</label>

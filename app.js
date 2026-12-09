@@ -2,7 +2,10 @@
 
 (function () {
   const C = Object.assign({ store: '', photo: '' }, window.APP_CONFIG || {});
-  const REMOTE = !!C.store;
+  const K_STORE = 'mtb-store-v1';     // כתובת מקום הנתונים, אם נפתח מהטלפון הזה
+  const STORE = C.store || (function () { try { return JSON.parse(localStorage.getItem(K_STORE) || '""'); } catch (e) { return ''; } })();
+  const REMOTE = !!STORE;
+  const SETUP = !REMOTE && /[?&]setup=1\b/.test(location.search);
   const LISTS = { now: 'מיידי ושוטף', projects: 'פרויקטים לבית', dreams: 'חלומות ליום אחד', shabbat: 'לפני שבת' };
   const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
   const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
@@ -168,13 +171,13 @@
     if (syncing) { again = true; return; }
     syncing = true;
     try {
-      const res = await fetch(C.store, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      const res = await fetch(STORE, { headers: { Accept: 'application/json' }, cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const remoteDoc = normDoc(await res.json());
       const merged = merge(remoteDoc, localDoc());
       if (!merged.seeded) { merged.items = merged.items.concat(seedShabbat()); merged.seeded = true; }
       if (canon(merged) !== canon(remoteDoc)) {
-        const put = await fetch(C.store, {
+        const put = await fetch(STORE, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(merged)
@@ -760,6 +763,38 @@
     setInterval(() => { if (!document.hidden) sync(); }, 15000);
   }
 
+  /* ---------- פתיחת מקום משותף לנתונים (פעם אחת, מהטלפון) ---------- */
+
+  async function createStore() {
+    const out = $('#setup-out');
+    const btn = $('#setup-btn');
+    btn.disabled = true;
+    out.textContent = 'פותח…';
+    try {
+      const res = await fetch('https://jsonblob.com/api/jsonBlob', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ items: [], history: [], tombstones: {}, seeded: false })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      let id = res.headers.get('X-jsonblob-id') || res.headers.get('X-jsonblob');
+      const loc = res.headers.get('Location');
+      if (!id && loc) id = loc.split('/').pop();
+      if (!id) throw new Error('השירות לא החזיר כתובת');
+      const url = 'https://jsonblob.com/api/jsonBlob/' + id;
+      write(K_STORE, url);
+      out.innerHTML = 'נפתח. זו הכתובת, תעתיק ותשלח אותה לקלוד:<br><code dir="ltr">' + esc(url) + '</code>';
+      try { await navigator.clipboard.writeText(url); out.insertAdjacentHTML('beforeend', '<br>(הכתובת כבר הועתקה)'); } catch (e) { /* בלי העתקה אוטומטית */ }
+      btn.removeEventListener('click', createStore);
+      btn.textContent = 'להמשיך לאפליקציה';
+      btn.disabled = false;
+      btn.addEventListener('click', () => { location.href = location.pathname; });
+    } catch (e) {
+      out.textContent = 'לא הצליח: ' + e.message + '. אפשר לצלם את זה ולשלוח לקלוד.';
+      btn.disabled = false;
+    }
+  }
+
   /* ---------- נתוני דוגמה למצב ניסיון ---------- */
 
   function sample() {
@@ -799,6 +834,10 @@
     applyShabbatVisibility();
     bind();
 
+    if (SETUP) {
+      $('#setup').hidden = false;
+      $('#setup-btn').addEventListener('click', createStore);
+    }
     if (REMOTE) { startRemote(); return; }
 
     const st = read(K_LOCAL, null) || sample();
