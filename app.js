@@ -200,7 +200,7 @@
     const left = all.filter((i) => i.status !== 'done').length;
     if (!isShabbatTime()) {
       // באמצע השבוע: רק כמה פריטים יש, והרשימה נפתחת בשישי
-      $('#shabbat-count').textContent = all.length + ' פריטים · נפתח בשישי';
+      $('#shabbat-count').textContent = all.length + ' פריטים';
       return;
     }
     $('#shabbat-count').textContent = !all.length ? '' : left === 0 ? 'הכול מוכן. שבת שלום' : 'נשארו ' + left;
@@ -355,7 +355,7 @@
     sec.classList.toggle('open', open);
     const btn = $('#sh-open');
     btn.setAttribute('aria-expanded', String(open));
-    btn.textContent = open ? 'לסגור' : 'לפתוח ולערוך';
+    btn.textContent = open ? 'לסגור' : 'עריכה';
   }
 
   function add(text) {
