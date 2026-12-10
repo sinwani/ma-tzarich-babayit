@@ -1,5 +1,5 @@
 // שומר את קבצי האתר כדי שייפתח מהר וגם בלי אינטרנט. תמיד מנסה קודם גרסה עדכנית מהרשת.
-const CACHE = 'madmach-v1';
+const CACHE = 'madmach-v2';
 const FILES = ['./', 'index.html', 'app.js', 'style.css', 'data/course.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

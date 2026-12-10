@@ -6,26 +6,30 @@
 <title>מבוא למדמ"ח — לומדים ועושים</title>
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f5fd0">
+<meta name="theme-color" content="#1a72bb">
+<meta name="color-scheme" content="light dark">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <header class="top">
-  <a href="#home" class="brand">מבוא למדמ"ח · 76639</a>
-  <nav>
+  <a href="#home" class="brand"><span class="logo" aria-hidden="true">py</span><span class="btxt">מבוא למדמ"ח <span class="muted">76639</span></span></a>
+  <nav aria-label="ראשי">
     <a href="#home">פרקים</a>
     <a href="#mistakes">מחברת טעויות <span id="mistakeCount" class="badge"></span></a>
     <a href="#exam">מצב מבחן</a>
     <a href="#prefs">הגדרות</a>
   </nav>
 </header>
-<main id="app"><p class="loading">טוען…</p></main>
-<footer class="foot">
+<div class="shell">
+  <aside id="side" class="side" aria-label="פרקים ושלבים"></aside>
+  <main id="app"><p class="loading">טוען…</p></main>
+</div>
+<footer class="statusbar">
   <span id="pyStatus">פייתון: עוד לא נטען</span>
   <span id="syncStatus"></span>
 </footer>
 <script src="data/course.js"></script>
 <script src="app.js"></script>
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>
