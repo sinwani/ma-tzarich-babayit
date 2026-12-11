@@ -726,6 +726,41 @@
     return { items: its, history: hist };
   }
 
+  /* ---------- התקנה על הטלפון ---------- */
+
+  function setupInstall() {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* בלי עבודה אופליין */ });
+    const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (installed) return;
+    const box = $('#install');
+    const btn = $('#install-btn');
+    const hint = $('#install-hint');
+    let deferred = null;
+
+    // אנדרואיד (כרום): הדפדפן מאפשר להציג כפתור התקנה משלנו
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferred = e;
+      box.hidden = false;
+      btn.hidden = false;
+      hint.textContent = 'האפליקציה תופיע במסך הבית ותיפתח בלי שורת כתובת.';
+    });
+    btn.addEventListener('click', async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      await deferred.userChoice;
+      deferred = null;
+      box.hidden = true;
+    });
+    window.addEventListener('appinstalled', () => { box.hidden = true; });
+
+    // אייפון: אין כפתור התקנה, אז מסבירים איך עושים את זה בספארי
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      box.hidden = false;
+      hint.textContent = 'כדי להתקין: בספארי לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה) ← "הוספה למסך הבית".';
+    }
+  }
+
   /* ---------- התחלה ---------- */
 
   function init() {
@@ -740,6 +775,7 @@
 
     applyShabbatVisibility();
     bind();
+    setupInstall();
 
     if (REMOTE) { startRemote(); return; }
 
