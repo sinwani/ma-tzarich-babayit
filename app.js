@@ -735,30 +735,32 @@
     const box = $('#install');
     const btn = $('#install-btn');
     const hint = $('#install-hint');
+    const ua = navigator.userAgent;
+    const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     let deferred = null;
 
-    // אנדרואיד (כרום): הדפדפן מאפשר להציג כפתור התקנה משלנו
+    // הכפתור תמיד מופיע. אם הדפדפן מאפשר התקנה ישירה, הוא מתקין; אחרת מסביר איך
+    box.hidden = false;
+    btn.hidden = false;
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferred = e;
-      box.hidden = false;
-      btn.hidden = false;
-      hint.textContent = 'האפליקציה תופיע במסך הבית ותיפתח בלי שורת כתובת.';
     });
     btn.addEventListener('click', async () => {
-      if (!deferred) return;
-      deferred.prompt();
-      await deferred.userChoice;
-      deferred = null;
-      box.hidden = true;
+      if (deferred) {
+        deferred.prompt();
+        const choice = await deferred.userChoice;
+        deferred = null;
+        if (choice && choice.outcome === 'accepted') box.hidden = true;
+        return;
+      }
+      if (ios) hint.textContent = 'באייפון מתקינים מספארי: לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה) ← "הוספה למסך הבית".';
+      else if (/samsungbrowser/i.test(ua)) hint.textContent = 'בדפדפן של סמסונג: לוחצים על התפריט (שלושה קווים למטה) ← "הוספת עמוד אל" ← "מסך הבית".';
+      else if (/android/i.test(ua)) hint.textContent = 'בכרום: לוחצים על שלוש הנקודות למעלה ← "התקנת אפליקציה" או "הוספה למסך הבית".';
+      else hint.textContent = 'בתפריט של הדפדפן מחפשים "התקנה" או "הוספה למסך הבית".';
     });
     window.addEventListener('appinstalled', () => { box.hidden = true; });
-
-    // אייפון: אין כפתור התקנה, אז מסבירים איך עושים את זה בספארי
-    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
-      box.hidden = false;
-      hint.textContent = 'כדי להתקין: בספארי לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה) ← "הוספה למסך הבית".';
-    }
   }
 
   /* ---------- התחלה ---------- */

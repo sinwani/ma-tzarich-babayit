@@ -1,6 +1,6 @@
 // Service Worker: שומר את קבצי האתר בטלפון, כדי שייפתח מהר ויעבוד גם בלי אינטרנט.
 // תמיד מנסה קודם את הרשת (כדי לקבל עדכונים), ורק אם אין חיבור לוקח מהעותק השמור.
-const CACHE = 'mtb-v1';
+const CACHE = 'mtb-v2';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'config.js', 'photo.jpg', 'manifest.webmanifest',
   'fonts/eyal-meir.woff2', 'icons/icon-192.png',
